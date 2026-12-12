@@ -1,0 +1,13 @@
+#!/bin/sh
+
+for signer in \
+  /Applications/1Password.app/Contents/MacOS/op-ssh-sign \
+  /opt/1Password/op-ssh-sign
+do
+  if [ -x "$signer" ]; then
+    exec "$signer" "$@"
+  fi
+done
+
+printf '%s\n' '1Password SSH signer was not found. Open 1Password and enable its SSH agent.' >&2
+exit 127

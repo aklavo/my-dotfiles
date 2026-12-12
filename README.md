@@ -1,105 +1,89 @@
-# MyLinuxEnv
-Starting from a fresh install of Ubuntu these are the necessary steps and commands to setup my development enviorment. 
+# My terminal setup
 
-### 1. Basic Installs
-Everything is a file! Anytime I install something I'm merely copying files from a remote location onto my local machine via a command in my terminal. The first two software packages I'll need are `git` and `curl`. These packages include commands necessary for me to install additional packages later. The `-y` option automatically answer `yes`  upon the *Do you want to continue [y/N]?* confirmation dialog.
-To install these packages run:  
+One install flow for macOS and Ubuntu/Debian Linux. The macOS setup assumes
+iTerm2 is already installed. It installs Zsh, Oh My Zsh, Powerlevel10k, the
+Meslo font, shell plugins, and the command-line tools I use every day.
+
+## Fresh machine
+
+### macOS
+
+Open iTerm2 and run:
+
 ```sh
-sudo apt install -y git curl
-```
-To confirm the installation and see where the executable file is located run:
-```sh
-which git curl
-```
-To nuke everything you just did (ie. uninstall or remove all packages and configuration files) run:
-```sh
-sudo apt-get autopurge git curl
-```
-
-### 2. Install Brave Browser
-Next we need a better browser than Firefox, I choose Brave. We are gonna put in the apt sources so we can get updates easily but mostly just to look cool. Run the following commands assuming step 1 is complete. 
-```sh
-sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
-
-echo "deb [signed-by=/usr/share/keyrings/brave-browser-archive-keyring.gpg] https://brave-browser-apt-release.s3.brave.com/ stable main"|sudo tee /etc/apt/sources.list.d/brave-browser-release.list
-
-sudo apt update
-
-sudo apt -y install brave-browser
+git clone https://github.com/aklavo/my-dotfiles.git "$HOME/workspace/my-dotfiles"
+"$HOME/workspace/my-dotfiles/install.sh"
 ```
 
-### 2. Install 1Password
-Add the key for the 1Password apt repository:
-```
-curl -sS https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/keyrings/1password-archive-keyring.gpg
-```
-Add the 1Password apt repository:
-```
-echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main' | sudo tee /etc/apt/sources.list.d/1password.list
-```
-Add the debsig-verify policy:
-```
-sudo mkdir -p /etc/debsig/policies/AC2D62742012EA22/
-curl -sS https://downloads.1password.com/linux/debian/debsig/1password.pol | sudo tee /etc/debsig/policies/AC2D62742012EA22/1password.pol
-sudo mkdir -p /usr/share/debsig/keyrings/AC2D62742012EA22
-curl -sS https://downloads.1password.com/linux/keys/1password.asc | sudo gpg --dearmor --output /usr/share/debsig/keyrings/AC2D62742012EA22/debsig.gpg
-```
-Install 1Password:
-```
-sudo apt update && sudo apt install 1password
-```
-### 3. Get ZSH
-Next lets install zsh or zshell, because it lets us install cool plugins and themes. 
-```sh
-sudo apt -y install zsh
-```
-Next we need to swith our shell from bash to our newly installed zsh by running the change shell command with `-s` and the name of our shell. 
-```sh
-chsh -s $(which zsh)
-```
-To see the shell change you need to log out and log back in.
+If macOS asks to install Command Line Tools when you run `git`, accept the
+prompt and rerun the two commands once the tools finish installing. The
+installer will install Homebrew if needed. Install the 1Password desktop app
+from [1password.com/downloads/mac](https://1password.com/downloads/mac); the
+installer handles its CLI.
 
-### 4. Make ZSH Pretty
-We're in a zsh shell now, but it's ugly. This first step to make it pretty is install `oh-my-zsh`, which is a framework for managing your Zsh configuration. It also comes with a bunch nice commands and aliases [OhMyZsh Cheatsheet](https://github.com/ohmyzsh/ohmyzsh/wiki/Cheatsheet).
-```sh
-sh -c "$(wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -O -)"
-```
-Now lets get the cool fonts:
-```sh
-wget https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Regular.ttf
-wget https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold.ttf
-wget https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Italic.ttf
-wget https://github.com/romkatv/powerlevel10k-media/raw/master/MesloLGS%20NF%20Bold%20Italic.ttf
+### Ubuntu or Debian (amd64)
 
-mkdir -p $HOME/.local/share/fonts
-mv Meslo* $HOME/.local/share/fonts
-```
-Open *Terminal* → *Preferences* and click on the selected profile under *Profiles*. Check Custom font under *Text Appearance* and select `MesloLGS NF Regular`.  
-Now for the cool stuff, powerlevel10k (a theme for zsh):
+Open a terminal and run:
+
 ```sh
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
-```
-Now lets change the colors. This will run a terminal prompt, my Terminal color theme is Screry (234 as of the time I wrote this):
-```sh
-bash -c  "$(wget -qO- https://git.io/vQgMr)" 
-```
-Exit the terminal and open a new one to see the changes.   
-Lastly set the terminal to open in center of screen.
-```sh
-gsettings set org.gnome.mutter center-new-windows true
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl git
+git clone https://github.com/aklavo/my-dotfiles.git "$HOME/workspace/my-dotfiles"
+"$HOME/workspace/my-dotfiles/install.sh"
 ```
 
-### 5. Link .dotfiles from this repo
-First we need to clone this repo onto our machine:
-```sh
-mkdir -p ~/workspace
-git clone git@github.com:aklavo/my-dotfiles.git $HOME/workspace/my-dotfiles
-```
-Then we link the remote files to my local files using the ln command:
-```sh
-ln -s $HOME/workspace/my-dotfiles/.zshrc $HOME/.zshrc
-ln -s $HOME/workspace/my-dotfiles/.gitconfig $HOME/.gitconfig
-ln -s $HOME/workspace/my-dotfiles/.p10k.zsh $HOME/.p10k.zsh
-```
-Now moving forward changes to these config files in this repo will get push down to my machine once my local repo is synced to this remote repo. 
+The installer adds the official Tailscale and 1Password package sources, then
+installs their packages, Codex CLI, Zsh, fonts, and shell tools. It asks for
+your password when it needs administrator access.
 
+If you already have this repo checked out, just run `./install.sh` from it.
+The installer can be run again safely. Existing dotfiles are moved to a
+timestamped `.backup.*` file before this repo's symlinks are created.
+
+## Finish setup once
+
+1. Restart iTerm2 (or open a new terminal). If Linux did not switch your login
+   shell automatically, run `chsh -s "$(command -v zsh)"` and sign out and back
+   in.
+2. If you have not already, install 1Password for Mac from the [official
+   download page](https://1password.com/downloads/mac), then open it and sign
+   in. In **Settings → Developer**, enable **Integrate with 1Password CLI**.
+   Enable the SSH agent there too if you want 1Password to provide SSH keys and
+   sign Git commits.
+3. In iTerm2, open **Settings → Profiles → Text → Font** and choose
+   **MesloLGS NF**. The font is installed for you.
+4. Open Tailscale and sign in. On macOS, go to **Settings → CLI integration**
+   and choose **Install Now** so `tailscale` is available in your shell. On
+   Linux, connect with `sudo tailscale up`.
+5. Run `codex` and sign in with your ChatGPT account.
+
+## What gets installed
+
+- **macOS:** Homebrew, Git, Zsh, fzf, ripgrep, Codex CLI, the Tailscale app,
+  1Password CLI, and Meslo Nerd Font for Powerlevel10k. Get the 1Password app
+  from its official download page as described above.
+- **Ubuntu/Debian amd64:** Git, curl, Zsh, fzf, ripgrep, Tailscale, Codex CLI,
+  1Password desktop app and CLI, and Meslo Nerd Font.
+- **Both:** Oh My Zsh, Powerlevel10k, zsh-autosuggestions, and
+  zsh-syntax-highlighting.
+
+## Verify the command-line tools
+
+Open a new terminal and run:
+
+```sh
+zsh --version
+tailscale version
+op --version
+codex --version
+```
+
+On macOS, `tailscale` appears after you enable CLI integration in the app.
+On Linux, Tailscale must be connected with `sudo tailscale up` before it can
+reach your tailnet.
+
+## Update
+
+```sh
+cd "$HOME/workspace/my-dotfiles" && git pull && ./install.sh
+```
